@@ -17,10 +17,8 @@
   "devDependencies": {
     "@types/bun": "latest",
     "@webext-core/fake-browser": "^2.0.1",
+    "typescript": "^5",
     "vitest": "^4.1.10",
     "wxt": "^0.21.3"
-  },
-  "peerDependencies": {
-    "typescript": "^5"
   }
 }

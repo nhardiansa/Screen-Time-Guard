@@ -5,6 +5,12 @@ export default defineConfig({
     name: 'ScreenTime Guard',
     description: 'Batasi waktu kunjungan website harian. Reset 00:00 lokal.',
     version: '0.1.0',
+    browser_specific_settings: {
+      gecko: {
+        id: 'screentime-guard@localhost',
+        strict_min_version: '115.0',
+      },
+    },
     permissions: [
       'storage',
       'tabs',
@@ -12,7 +18,6 @@ export default defineConfig({
       'idle',
       'alarms',
       'notifications',
-      'webNavigation',
     ],
     host_permissions: ['<all_urls>'],
     icons: {
