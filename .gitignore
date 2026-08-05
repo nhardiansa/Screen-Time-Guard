@@ -23,3 +23,6 @@ coverage
 
 # IntelliJ based IDEs
 .idea
+
+# SDD scratch space
+.superpowers/
