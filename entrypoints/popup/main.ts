@@ -33,7 +33,7 @@ async function render(): Promise<void> {
     const used = usage?.domains[site.domain] ?? 0;
     const limitSec = site.limitMinutes * 60;
     const remaining = Math.max(0, limitSec - used);
-    const pct = Math.min(100, (used / limitSec) * 100);
+    const pct = limitSec > 0 ? Math.min(100, (used / limitSec) * 100) : 0;
     const cls = pct >= 95 ? 'danger' : pct >= 80 ? 'warn' : '';
     return `
       <div class="site">

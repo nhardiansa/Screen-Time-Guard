@@ -23,7 +23,18 @@ function updateCountdown(): void {
   document.getElementById('countdown')!.textContent = `Reset pukul 00:00 (${h}h ${m}m lagi)`;
 }
 
-document.getElementById('back')!.addEventListener('click', () => history.back());
+document.getElementById('back')!.addEventListener('click', async () => {
+  if (history.length > 1) {
+    history.back();
+  } else {
+    try {
+      const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
+      if (tab?.id !== undefined) await browser.tabs.remove(tab.id);
+    } catch {
+      // gagal menutup tab; abaikan
+    }
+  }
+});
 document.getElementById('settings')!.addEventListener('click', () => browser.runtime.openOptionsPage());
 
 void loadStats();

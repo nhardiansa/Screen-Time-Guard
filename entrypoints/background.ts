@@ -103,7 +103,6 @@ export async function maybeNotify(domain: string): Promise<void> {
   const threshold = s.warningThresholdMinutes * 60;
   if (remaining > 0 && remaining <= threshold) {
     if (warnedDomains.has(domain)) return;
-    warnedDomains.add(domain);
     try {
       await browser.notifications.create({
         type: 'basic',
@@ -111,6 +110,7 @@ export async function maybeNotify(domain: string): Promise<void> {
         title: 'ScreenTime Guard',
         message: `${domain}: ${Math.ceil(remaining / 60)} menit tersisa`,
       });
+      warnedDomains.add(domain);
     } catch {
       // notifikasi tidak wajib; abaikan bila platform menolak
     }
@@ -121,7 +121,6 @@ export async function notifyBlocked(domain: string): Promise<void> {
   const s = await loadSettings();
   if (!s.notificationsEnabled) return;
   if (notifiedBlockedDomains.has(domain)) return;
-  notifiedBlockedDomains.add(domain);
   try {
     await browser.notifications.create({
       type: 'basic',
@@ -129,6 +128,7 @@ export async function notifyBlocked(domain: string): Promise<void> {
       title: 'ScreenTime Guard',
       message: `Website di-block: ${domain}`,
     });
+    notifiedBlockedDomains.add(domain);
   } catch {
     // notifikasi tidak wajib; abaikan bila platform menolak
   }
@@ -182,6 +182,9 @@ async function handleActivation(): Promise<void> {
 }
 
 export default defineBackground(() => {
+  settingsItem.watch((newValue) => {
+    settings = newValue;
+  });
   browser.tabs.onActivated.addListener(() => {
     void handleActivation();
   });
