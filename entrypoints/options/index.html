@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="manifest.open_in_tab" content="true" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Settings — ScreenTime Guard</title>
+    <style>
+      :root { --sans: 'Geist Mono', ui-monospace, monospace; --serif: serif; --mono: 'JetBrains Mono', monospace; }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body { font-family: var(--sans); background: #fafafa; color: #111; padding: 2rem; max-width: 720px; margin: 0 auto; }
+      h1 { font-family: var(--serif); font-size: 1.5rem; margin-bottom: 1rem; }
+      .tabs { display: flex; gap: 1rem; border-bottom: 1px solid #ddd; margin-bottom: 1.5rem; }
+      .tab { padding: 0.5rem 1rem; cursor: pointer; background: none; border: none; font-family: var(--sans); font-size: 14px; }
+      .tab.active { border-bottom: 2px solid #111; font-weight: 600; }
+      .panel { display: none; }
+      .panel.active { display: block; }
+      table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
+      th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid #eee; font-family: var(--mono); font-size: 13px; }
+      th { font-weight: 600; }
+      button { font-family: var(--sans); padding: 6px 12px; border: 1px solid #111; background: #fff; cursor: pointer; font-size: 13px; }
+      button.primary { background: #111; color: #fff; }
+      button.danger { border-color: #ef4444; color: #ef4444; }
+      .form { display: grid; grid-template-columns: 1fr 120px auto; gap: 8px; margin-bottom: 1rem; }
+      input { font-family: var(--mono); padding: 6px 8px; border: 1px solid #ddd; font-size: 13px; }
+      .row-actions { display: flex; gap: 4px; }
+      .warn { color: #f59e0b; }
+      .setting-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #eee; }
+      .setting-label { font-size: 14px; }
+      .setting-value { font-family: var(--mono); }
+      .toggle { width: 40px; height: 22px; background: #ccc; border-radius: 11px; position: relative; cursor: pointer; }
+      .toggle.on { background: #22c55e; }
+      .toggle::after { content:''; position:absolute; top:2px; left:2px; width:18px; height:18px; background:#fff; border-radius:50%; transition: left 0.2s; }
+      .toggle.on::after { left: 20px; }
+      .error { color: #ef4444; font-size: 12px; margin-top: 4px; }
+    </style>
+  </head>
+  <body>
+    <h1>ScreenTime Guard — Settings</h1>
+    <div class="tabs">
+      <button class="tab active" data-tab="websites">Websites</button>
+      <button class="tab" data-tab="stats">Statistik</button>
+      <button class="tab" data-tab="settings">Pengaturan</button>
+    </div>
+
+    <div class="panel active" id="panel-websites">
+      <div class="form">
+        <input id="new-domain" placeholder="domain.com" />
+        <input id="new-limit" type="number" placeholder="menit" />
+        <button id="add-btn" class="primary">+ Tambah</button>
+      </div>
+      <div class="error" id="form-error"></div>
+      <table id="sites-table">
+        <thead><tr><th>Domain</th><th>Limit (menit)</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="panel" id="panel-stats">
+      <h2 style="font-family:var(--serif);font-size:1.1rem;margin-bottom:0.5rem">Hari ini</h2>
+      <table id="today-table"><tbody></tbody></table>
+      <h2 style="font-family:var(--serif);font-size:1.1rem;margin:1.5rem 0 0.5rem">Kemarin</h2>
+      <table id="yesterday-table"><tbody></tbody></table>
+    </div>
+
+    <div class="panel" id="panel-settings">
+      <div class="setting-row">
+        <span class="setting-label">Notifikasi</span>
+        <div class="toggle" id="notif-toggle"></div>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">Peringatan sebelum limit</span>
+        <input id="threshold" type="number" style="width:80px" />
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">Jam reset harian</span>
+        <span class="setting-value">00:00 (locked)</span>
+      </div>
+    </div>
+
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>
