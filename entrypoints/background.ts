@@ -19,6 +19,8 @@ const BLOCK_PAGE_URL = (domain: string) =>
 
 let settings: Settings | null = null;
 let tracker: Tracker | null = null;
+const warnedDomains = new Set<string>();
+const notifiedBlockedDomains = new Set<string>();
 
 async function loadSettings(): Promise<Settings> {
   if (settings === null) settings = await settingsItem.getValue();
@@ -74,6 +76,8 @@ export async function checkReset(): Promise<void> {
     await usageYesterdayItem.setValue(today);
     await usageTodayItem.setValue(emptyUsageForToday());
     tracker?.reset();
+    warnedDomains.clear();
+    notifiedBlockedDomains.clear();
   }
 }
 
@@ -88,7 +92,7 @@ async function persistTick(): Promise<void> {
   tracker.setStoredSeconds(delta.domain, next.domains[delta.domain] ?? 0);
 }
 
-async function maybeNotify(domain: string): Promise<void> {
+export async function maybeNotify(domain: string): Promise<void> {
   const s = await loadSettings();
   if (!s.notificationsEnabled) return;
   const usage = await usageTodayItem.getValue();
@@ -98,6 +102,8 @@ async function maybeNotify(domain: string): Promise<void> {
   const remaining = limit - used;
   const threshold = s.warningThresholdMinutes * 60;
   if (remaining > 0 && remaining <= threshold) {
+    if (warnedDomains.has(domain)) return;
+    warnedDomains.add(domain);
     try {
       await browser.notifications.create({
         type: 'basic',
@@ -108,6 +114,23 @@ async function maybeNotify(domain: string): Promise<void> {
     } catch {
       // notifikasi tidak wajib; abaikan bila platform menolak
     }
+  }
+}
+
+export async function notifyBlocked(domain: string): Promise<void> {
+  const s = await loadSettings();
+  if (!s.notificationsEnabled) return;
+  if (notifiedBlockedDomains.has(domain)) return;
+  notifiedBlockedDomains.add(domain);
+  try {
+    await browser.notifications.create({
+      type: 'basic',
+      iconUrl: browser.runtime.getURL('/icon/icon-48.png'),
+      title: 'ScreenTime Guard',
+      message: `Website di-block: ${domain}`,
+    });
+  } catch {
+    // notifikasi tidak wajib; abaikan bila platform menolak
   }
 }
 
@@ -123,10 +146,15 @@ async function startIntervals(): Promise<void> {
       await maybeNotify(result.domain);
     }
     if (result.status === 'blocking' && result.domain) {
+      await notifyBlocked(result.domain);
       const tabs = await browser.tabs.query({ active: true, currentWindow: true });
       for (const tab of tabs) {
         if (tab.id !== undefined) {
-          await browser.tabs.update(tab.id, { url: BLOCK_PAGE_URL(result.domain) });
+          try {
+            await browser.tabs.update(tab.id, { url: BLOCK_PAGE_URL(result.domain) });
+          } catch {
+            // tab bisa saja sudah ditutup; redirect dianggap opsional
+          }
         }
       }
     }
