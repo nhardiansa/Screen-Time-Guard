@@ -7,6 +7,7 @@ describe('background enforcement', () => {
   beforeEach(() => {
     fakeBrowser.reset();
     vi.restoreAllMocks();
+    vi.resetModules();
   });
 
   it('redirects to block page when limit reached', async () => {

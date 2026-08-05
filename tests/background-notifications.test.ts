@@ -6,6 +6,7 @@ describe('background notifications', () => {
   beforeEach(() => {
     fakeBrowser.reset();
     vi.restoreAllMocks();
+    vi.resetModules();
   });
 
   it('warns once per domain, not on every tick', async () => {
