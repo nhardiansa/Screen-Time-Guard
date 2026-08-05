@@ -12,6 +12,7 @@
     "zip:firefox": "wxt zip -b firefox",
     "test": "vitest run",
     "test:watch": "vitest",
+    "release:bump": "bun run scripts/bump-version.ts",
     "postinstall": "wxt prepare"
   },
   "devDependencies": {
