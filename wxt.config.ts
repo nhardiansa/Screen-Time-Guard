@@ -1,6 +1,10 @@
 import { defineConfig } from 'wxt';
+import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
+  vite: () => ({
+    plugins: [tailwindcss()],
+  }),
   manifest: {
     name: 'ScreenTime Guard',
     description: 'Batasi waktu kunjungan website harian. Reset 00:00 lokal.',

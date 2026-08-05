@@ -21,10 +21,8 @@ Berikut adalah persyaratan tingkat tinggi untuk pengembangan extension:
 - **Historis Terbatas:** Extension menyimpan data usage hari ini dan hari kemarin saja (untuk perbandingan sederhana). Tidak ada penyimpanan jangka panjang pada MVP.
 - **Notifikasi Desktop:** Peringatan muncul 5 menit sebelum limit tercapai dan saat website baru saja di-block. Notifikasi dapat di-dismiss oleh pengguna namun tracking tetap berjalan.
 - **Tanpa Proteksi Anti-bypass Khusus:** Tidak ada proteksi terhadap disable/uninstall extension. Extension mengandalkan self-discipline pengguna.
-- **Typography Konsisten:** Seluruh UI extension (popup, block page, options page, banner overlay) wajib menggunakan konfigurasi font variable berikut:
-  - **Sans:** `Geist Mono, ui-monospace, monospace`
-  - **Serif:** `serif`
-  - **Mono:** `JetBrains Mono, monospace`
+- **Typography Konsisten:** Seluruh UI extension (popup, block page, options page, banner overlay) wajib menggunakan font **`Geist Mono, sans-serif`**.
+- **Styling Framework:** UI extension dibangun dengan **Tailwind CSS v4** (utility-first, konfigurasi via `@theme` directive dalam `entrypoints/styles.css`).
 
 ## 3. Core Features
 
@@ -232,6 +230,7 @@ Bagian ini mengatur batasan teknis dan panduan desain yang harus dipatuhi.
 ### 7.1 Technology Stack
 
 - **Framework:** WXT (next-gen web extension framework) — file-based entrypoints, HMR, TypeScript, automated publishing, cross-browser support MV2/MV3.
+- **Styling:** Tailwind CSS v4 + `@tailwindcss/vite` plugin. Font tunggal `Geist Mono, sans-serif` untuk seluruh UI.
 - **Package Manager & Runner:** Bun (`bun add`, `bunx wxt@latest init`, `bun run dev`).
 - **Bahasa:** TypeScript (strict mode).
 - **Manifest:** MV3 untuk Chromium/Edge/Safari, MV2 fallback untuk Firefox via WXT auto-adapt.
@@ -239,11 +238,7 @@ Bagian ini mengatur batasan teknis dan panduan desain yang harus dipatuhi.
 
 ### 7.2 Typography Rules
 
-Seluruh UI extension wajib menggunakan konfigurasi font variable berikut untuk konsistensi visual dengan project lain:
-
-- **Sans:** `Geist Mono, ui-monospace, monospace`
-- **Serif:** `serif`
-- **Mono:** `JetBrains Mono, monospace`
+Seluruh UI extension wajib menggunakan font **`Geist Mono, sans-serif`** untuk konsistensi visual. Styling dibangun dengan **Tailwind CSS v4** (utility-first, konfigurasi lewat `@theme` di `entrypoints/styles.css`).
 
 ### 7.3 State Machine Tracker
 

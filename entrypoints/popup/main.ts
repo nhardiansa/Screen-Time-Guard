@@ -1,3 +1,4 @@
+import '../styles.css';
 import { settingsItem, usageTodayItem } from '../../utils/storage';
 
 function fmt(s: number): string {
@@ -19,7 +20,7 @@ async function render(): Promise<void> {
   const usage = await usageTodayItem.getValue();
 
   if (settings.sites.length === 0) {
-    container.innerHTML = '<div class="empty">Tambahkan website pertama Anda di Settings.</div>';
+    container.innerHTML = '<div class="italic text-neutral-500 text-center py-6">Tambahkan website pertama Anda di Settings.</div>';
     return;
   }
 
@@ -34,12 +35,12 @@ async function render(): Promise<void> {
     const limitSec = site.limitMinutes * 60;
     const remaining = Math.max(0, limitSec - used);
     const pct = limitSec > 0 ? Math.min(100, (used / limitSec) * 100) : 0;
-    const cls = pct >= 95 ? 'danger' : pct >= 80 ? 'warn' : '';
+    const barColor = pct >= 95 ? 'bg-red-500' : pct >= 80 ? 'bg-yellow-500' : 'bg-green-500';
     return `
-      <div class="site">
-        <div class="site-name">● ${site.domain}</div>
-        <div class="site-time"><span>${fmt(used)} / ${fmtLimit(site.limitMinutes)}</span><span>⏱ ${fmt(remaining)} tersisa</span></div>
-        <div class="bar"><div class="bar-fill ${cls}" style="width:${pct}%"></div></div>
+      <div class="mb-3">
+        <div class="font-mono text-xs font-semibold flex items-center gap-1.5">● ${site.domain}</div>
+        <div class="font-mono text-[11px] text-neutral-700 my-1 flex justify-between"><span>${fmt(used)} / ${fmtLimit(site.limitMinutes)}</span><span>⏱ ${fmt(remaining)} tersisa</span></div>
+        <div class="h-1 bg-neutral-200 rounded overflow-hidden"><div class="h-full ${barColor} transition-[width] duration-1000 ease-linear" style="width:${pct}%"></div></div>
       </div>
     `;
   }).join('');

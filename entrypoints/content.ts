@@ -26,7 +26,7 @@ export default defineContentScript({
         'backdrop-filter:blur(8px)',
         '-webkit-backdrop-filter:blur(8px)',
         'color:#fff',
-        'font-family:Geist Mono,ui-monospace,monospace',
+        'font-family:\'Geist Mono\',sans-serif',
         'font-size:13px',
         'border:1px solid rgba(255,255,255,0.15)',
         'pointer-events:none',

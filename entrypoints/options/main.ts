@@ -1,3 +1,4 @@
+import '../styles.css';
 import {
   settingsItem,
   usageTodayItem,
@@ -29,11 +30,13 @@ async function renderSites(): Promise<void> {
   const tbody = document.querySelector('#sites-table tbody')!;
   tbody.innerHTML = currentSettings.sites.map((site) => `
     <tr>
-      <td>${site.domain}</td>
-      <td>${site.limitMinutes}</td>
-      <td class="row-actions">
-        <button data-edit="${site.domain}">✏</button>
-        <button class="danger" data-del="${site.domain}">🗑</button>
+      <td class="px-3 py-2 border-b border-neutral-200 font-mono text-sm">${site.domain}</td>
+      <td class="px-3 py-2 border-b border-neutral-200 font-mono text-sm">${site.limitMinutes}</td>
+      <td class="px-3 py-2 border-b border-neutral-200">
+        <span class="flex gap-1">
+          <button data-edit="${site.domain}" class="px-2 py-1 border border-neutral-900 bg-white cursor-pointer text-xs">✏</button>
+          <button class="px-2 py-1 border border-red-500 text-red-500 bg-white cursor-pointer text-xs" data-del="${site.domain}">🗑</button>
+        </span>
       </td>
     </tr>
   `).join('');
@@ -47,14 +50,14 @@ async function renderStats(): Promise<void> {
   const renderTable = (tableId: string, usage: { domains: Record<string, number> } | null, isYesterday: boolean) => {
     const tbody = document.querySelector(`#${tableId} tbody`)!;
     if (!usage || Object.keys(usage.domains).length === 0) {
-      tbody.innerHTML = '<tr><td style="color:#999">Belum ada data.</td></tr>';
+      tbody.innerHTML = '<tr><td class="px-3 py-2 text-neutral-400 font-mono text-sm">Belum ada data.</td></tr>';
       return;
     }
     tbody.innerHTML = settings.sites.map((site) => {
       const used = usage.domains[site.domain] ?? 0;
       const limitSec = site.limitMinutes * 60;
-      const warn = isYesterday && used > limitSec ? ' <span class="warn">⚠</span>' : '';
-      return `<tr><td>${site.domain}</td><td>${fmt(used)} / ${fmt(limitSec)}${warn}</td></tr>`;
+      const warn = isYesterday && used > limitSec ? ' <span class="text-amber-500">⚠</span>' : '';
+      return `<tr><td class="px-3 py-2 border-b border-neutral-200 font-mono text-sm">${site.domain}</td><td class="px-3 py-2 border-b border-neutral-200 font-mono text-sm">${fmt(used)} / ${fmt(limitSec)}${warn}</td></tr>`;
     }).join('');
   };
   renderTable('today-table', today, false);
@@ -63,7 +66,10 @@ async function renderStats(): Promise<void> {
 
 async function renderSettings(): Promise<void> {
   const toggle = document.getElementById('notif-toggle')!;
-  toggle.classList.toggle('on', currentSettings.notificationsEnabled);
+  const knob = toggle.querySelector('.toggle-knob') as HTMLElement | null;
+  const bg = currentSettings.notificationsEnabled ? '#22c55e' : '#d4d4d4';
+  toggle.style.backgroundColor = bg;
+  if (knob) knob.style.left = currentSettings.notificationsEnabled ? '20px' : '2px';
   (document.getElementById('threshold') as HTMLInputElement).value =
     String(currentSettings.warningThresholdMinutes);
 }
@@ -74,12 +80,21 @@ async function renderAll(): Promise<void> {
   await renderSettings();
 }
 
-document.querySelectorAll('.tab').forEach((tab) => {
+const activeTabClass = ['border-b-2', 'border-neutral-900', 'font-semibold'];
+
+document.querySelectorAll('[data-tab]').forEach((tab) => {
   tab.addEventListener('click', () => {
-    document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
-    document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
-    tab.classList.add('active');
-    document.getElementById(`panel-${(tab as HTMLElement).dataset.tab}`)!.classList.add('active');
+    document.querySelectorAll('[data-tab]').forEach((t) => {
+      t.classList.remove(...activeTabClass);
+    });
+    document.querySelectorAll('.panel').forEach((p) => {
+      p.classList.add('hidden');
+      p.classList.remove('block');
+    });
+    tab.classList.add(...activeTabClass);
+    const panel = document.getElementById(`panel-${(tab as HTMLElement).dataset.tab}`)!;
+    panel.classList.remove('hidden');
+    panel.classList.add('block');
   });
 });
 

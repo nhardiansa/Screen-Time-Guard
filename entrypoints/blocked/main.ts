@@ -1,3 +1,5 @@
+import '../styles.css';
+
 const params = new URLSearchParams(window.location.search);
 const domain = params.get('domain') ?? '—';
 document.getElementById('domain')!.textContent = domain;

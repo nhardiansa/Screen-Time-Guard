@@ -15,10 +15,8 @@
 - **Package manager:** Bun (`bun add`, `bunx`, `bun run`). Jangan pakai npm/yarn/pnpm.
 - **Bahasa:** TypeScript strict mode.
 - **API namespace:** `browser.*` (WXT auto-polyfill ke `chrome.*` di Chromium).
-- **Typography (UI wajib):**
-  - Sans: `Geist Mono, ui-monospace, monospace`
-  - Serif: `serif`
-  - Mono: `JetBrains Mono, monospace`
+- **Typography (UI wajib):** Font tunggal `Geist Mono, sans-serif` untuk seluruh UI extension.
+- **Styling:** Tailwind CSS v4 + `@tailwindcss/vite` plugin, konfigurasi via `@theme` di `entrypoints/styles.css`. Content script banner tetap inline style (isolasi dari CSP site target).
 - **Reset jam:** Locked 00:00 waktu lokal. Bandingkan tanggal ISO lokal (`toLocaleDateString`), bukan UTC.
 - **Persist interval:** 5 detik saat state `Active`.
 - **Alarm wake-up interval:** 1 menit.
@@ -1754,7 +1752,7 @@ Setelah implementasi selesai, verifikasi:
 - [ ] `bun run build` sukses untuk Chrome & Firefox.
 - [ ] Manual test checklist Chrome lulus (step 3 Task 10).
 - [ ] Manual test checklist Firefox lulus (step 4 Task 10).
-- [ ] Typography di seluruh UI konsisten (Geist Mono / serif / JetBrains Mono).
+- [ ] Typography di seluruh UI konsisten (Geist Mono, sans-serif, Tailwind v4).
 - [ ] Reset tengah malam berfungsi (test dengan mock waktu atau tunggu hari berikutnya).
 - [ ] Notifikasi muncul 5 menit sebelum limit & saat di-block, closeable.
 - [ ] Banner overlay anti-tamper (re-inject setelah dihapus).

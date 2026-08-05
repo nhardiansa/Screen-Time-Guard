@@ -4,33 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Blocked — ScreenTime Guard</title>
-    <style>
-      :root { --sans: 'Geist Mono', ui-monospace, monospace; --serif: serif; --mono: 'JetBrains Mono', monospace; }
-      * { box-sizing: border-box; margin: 0; padding: 0; }
-      body { font-family: var(--sans); background: #fafafa; color: #111; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem; }
-      .card { text-align: center; max-width: 480px; }
-      .symbol { font-size: 4rem; margin-bottom: 1rem; }
-      h1 { font-family: var(--serif); font-size: 2rem; margin-bottom: 1rem; }
-      .domain { font-family: var(--mono); font-weight: 600; }
-      .stats { font-family: var(--mono); margin: 1.5rem 0; font-size: 1.1rem; }
-      .countdown { color: #666; margin: 1rem 0 2rem; }
-      .quote { font-family: var(--serif); font-style: italic; color: #444; margin: 1.5rem 0 2rem; }
-      .actions { display: flex; gap: 1rem; justify-content: center; }
-      button { font-family: var(--sans); padding: 0.6rem 1.2rem; border: 1px solid #111; background: #fff; cursor: pointer; }
-      button.primary { background: #111; color: #fff; }
-    </style>
   </head>
-  <body>
-    <div class="card">
-      <div class="symbol">⛔</div>
-      <h1>blocked</h1>
-      <p>Limit harian <span class="domain" id="domain">—</span> habis</p>
-      <p class="stats" id="stats">— / —</p>
-      <p class="countdown" id="countdown">Reset pukul 00:00</p>
-      <p class="quote">"Disiplin hari ini, bebas besok."</p>
-      <div class="actions">
-        <button id="back">Kembali</button>
-        <button id="settings" class="primary">Buka Settings</button>
+  <body class="font-sans bg-neutral-50 text-neutral-900 min-h-screen flex items-center justify-center p-8">
+    <div class="text-center max-w-[480px]">
+      <div class="text-6xl mb-4">⛔</div>
+      <h1 class="text-4xl mb-4">blocked</h1>
+      <p>Limit harian <span class="font-mono font-semibold" id="domain">—</span> habis</p>
+      <p class="font-mono my-6 text-lg" id="stats">— / —</p>
+      <p class="text-neutral-500 my-4 mb-8" id="countdown">Reset pukul 00:00</p>
+      <p class="italic text-neutral-700 my-6 mb-8">"Disiplin hari ini, bebas besok."</p>
+      <div class="flex gap-4 justify-center">
+        <button id="back" class="px-5 py-2 border border-neutral-900 bg-white cursor-pointer">Kembali</button>
+        <button id="settings" class="px-5 py-2 border border-neutral-900 bg-neutral-900 text-white cursor-pointer">Buka Settings</button>
       </div>
     </div>
     <script type="module" src="./main.ts"></script>

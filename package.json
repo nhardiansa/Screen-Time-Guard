@@ -15,8 +15,10 @@
     "postinstall": "wxt prepare"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.3.3",
     "@types/bun": "latest",
     "@webext-core/fake-browser": "^2.0.1",
+    "tailwindcss": "^4.3.3",
     "typescript": "^5",
     "vitest": "^4.1.10",
     "wxt": "^0.21.3"
