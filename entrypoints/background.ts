@@ -205,6 +205,13 @@ export default defineBackground(() => {
     void handleActivation();
   });
   browser.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
+    if (msg?.type === 'isTracked') {
+      void (async () => {
+        const s = await loadSettings();
+        sendResponse(s.sites.some((site) => site.domain === msg.domain));
+      })();
+      return true;
+    }
     if (msg?.type === 'getRemaining') {
       void (async () => {
         await loadSettings();
