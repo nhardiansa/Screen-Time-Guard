@@ -47,6 +47,7 @@ export class Tracker {
     this.state.activeDomain = domain;
     this.state.sessionStart = Date.now();
     this.status = 'active';
+    this.checkLimit(domain);
   }
 
   onTabDeactivated(): void {
@@ -60,13 +61,17 @@ export class Tracker {
     this.state.accumulatedSincePersist += 1;
     const domain = this.state.activeDomain;
     if (domain !== null) {
-      const limit = this.limitResolver(domain);
-      if (limit !== null && this.getAccumulatedTotal(domain) >= limit) {
-        this.status = 'blocking';
-        this.blockedDomain = domain;
-      }
+      this.checkLimit(domain);
     }
     return { accumulated: this.state.accumulatedSincePersist, status: this.status, domain: this.state.activeDomain };
+  }
+
+  private checkLimit(domain: string): void {
+    const limit = this.limitResolver(domain);
+    if (limit !== null && this.getAccumulatedTotal(domain) >= limit) {
+      this.status = 'blocking';
+      this.blockedDomain = domain;
+    }
   }
 
   private getAccumulatedTotal(domain: string): number {
