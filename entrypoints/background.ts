@@ -21,6 +21,13 @@ let settings: Settings | null = null;
 let tracker: Tracker | null = null;
 const warnedDomains = new Set<string>();
 const notifiedBlockedDomains = new Set<string>();
+const redirectedDomains = new Set<string>();
+
+export function shouldRedirectBlocked(domain: string): boolean {
+  if (redirectedDomains.has(domain)) return false;
+  redirectedDomains.add(domain);
+  return true;
+}
 
 async function loadSettings(): Promise<Settings> {
   if (settings === null) settings = await settingsItem.getValue();
@@ -78,6 +85,7 @@ export async function checkReset(): Promise<void> {
     tracker?.reset();
     warnedDomains.clear();
     notifiedBlockedDomains.clear();
+    redirectedDomains.clear();
   }
 }
 
@@ -90,6 +98,7 @@ async function persistTick(): Promise<void> {
   next.domains[delta.domain] = (next.domains[delta.domain] ?? 0) + delta.seconds;
   await usageTodayItem.setValue(next);
   tracker.setStoredSeconds(delta.domain, next.domains[delta.domain] ?? 0);
+  await trackerStateItem.setValue(tracker.getState());
 }
 
 export async function maybeNotify(domain: string): Promise<void> {
@@ -103,6 +112,7 @@ export async function maybeNotify(domain: string): Promise<void> {
   const threshold = s.warningThresholdMinutes * 60;
   if (remaining > 0 && remaining <= threshold) {
     if (warnedDomains.has(domain)) return;
+    warnedDomains.add(domain);
     try {
       await browser.notifications.create({
         type: 'basic',
@@ -110,9 +120,8 @@ export async function maybeNotify(domain: string): Promise<void> {
         title: 'ScreenTime Guard',
         message: `${domain}: ${Math.ceil(remaining / 60)} menit tersisa`,
       });
-      warnedDomains.add(domain);
     } catch {
-      // notifikasi tidak wajib; abaikan bila platform menolak
+      warnedDomains.delete(domain);
     }
   }
 }
@@ -121,6 +130,7 @@ export async function notifyBlocked(domain: string): Promise<void> {
   const s = await loadSettings();
   if (!s.notificationsEnabled) return;
   if (notifiedBlockedDomains.has(domain)) return;
+  notifiedBlockedDomains.add(domain);
   try {
     await browser.notifications.create({
       type: 'basic',
@@ -128,9 +138,8 @@ export async function notifyBlocked(domain: string): Promise<void> {
       title: 'ScreenTime Guard',
       message: `Website di-block: ${domain}`,
     });
-    notifiedBlockedDomains.add(domain);
   } catch {
-    // notifikasi tidak wajib; abaikan bila platform menolak
+    notifiedBlockedDomains.delete(domain);
   }
 }
 
@@ -147,6 +156,7 @@ async function startIntervals(): Promise<void> {
     }
     if (result.status === 'blocking' && result.domain) {
       await notifyBlocked(result.domain);
+      if (!shouldRedirectBlocked(result.domain)) return;
       const tabs = await browser.tabs.query({ active: true, currentWindow: true });
       for (const tab of tabs) {
         if (tab.id !== undefined) {
@@ -164,21 +174,18 @@ async function startIntervals(): Promise<void> {
   }, 5000);
 }
 
-async function handleActivation(): Promise<void> {
+export async function handleActivation(): Promise<void> {
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
   const t = await initTracker();
-  if (!tab || !tab.url) {
-    t.onTabActivated(null);
-    return;
+  let domain: string | null = null;
+  if (tab?.url) {
+    domain = normalizeDomain(tab.url);
+    const s = await loadSettings();
+    if (!domain || !s.sites.some((site) => site.domain === domain)) domain = null;
   }
-  const domain = normalizeDomain(tab.url);
-  const s = await loadSettings();
-  if (domain && s.sites.some((site) => site.domain === domain)) {
-    t.onTabActivated(domain);
-  } else {
-    t.onTabActivated(null);
-  }
-  await startIntervals();
+  t.onTabActivated(domain);
+  await trackerStateItem.setValue(t.getState());
+  if (tab?.url) await startIntervals();
 }
 
 export default defineBackground(() => {
